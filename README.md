@@ -84,17 +84,19 @@ npm install @types/moment-jalaali
 
 ## API
 
-This plugin tries to mimic `momentjs` api. Basically, when you want to format or parse a string, just add a `j` to the format token like 'jYYYY' or 'jM'. For example:
+When parsing a Jalaali date, pass a format string with `j` tokens, such as `jYYYY/jM/jD`. Without a format, Moment uses Gregorian parsing and may warn about slash-separated dates.
+
+The `jM` and `jMM` tokens use month numbers 1–12. The `jMonth()` method and the month argument to `moment.jDaysInMonth(year, month)` use indexes 0–11.
 
 ```js
 m = moment('1360/5/26', 'jYYYY/jM/jD') // Parse a Jalaali date
 m.format('jYYYY/jM/jD [is] YYYY/M/D') // 1360/5/26 is 1981/8/17
 
 m.jYear() // 1360
-m.jMonth() // 4
+m.jMonth() // 4 (the fifth month)
 m.jDate() // 26
 m.jDayOfYear() // 150
-m.jWeek() // 22
+m.jWeek() // 23
 m.jWeekYear() // 1360
 
 m.add(1, 'jYear')
@@ -119,8 +121,8 @@ moment('1392/12/30', 'jYYYY/jMM/jDD').isValid() // false (common year)
 moment.jIsLeapYear(1391) // true
 moment.jIsLeapYear(1392) // false
 
-moment.jDaysInMonth(1395, 11) // 30
-moment.jDaysInMonth(1394, 11) // 29
+moment.jDaysInMonth(1395, 11) // 30 (last month of a leap year)
+moment.jDaysInMonth(1394, 11) // 29 (last month of a common year)
 
 moment('1392/6/3 16:40', 'jYYYY/jM/jD HH:mm').format('YYYY-M-D HH:mm:ss') // 2013-8-25 16:40:00
 
