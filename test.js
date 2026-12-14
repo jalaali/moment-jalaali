@@ -1029,5 +1029,22 @@ describe('moment', function() {
       m2.isSame(m4, 'jmonth').should.be.false
       m3.isSame(m4, 'jmonth').should.be.false
     })
+
+    it('should not modify either operand for jyear and jmonth', function () {
+      ['jyear', 'jmonth'].forEach(function (unit) {
+        var m1 = moment('1394/11/15 13:30', 'jYYYY/jMM/jDD HH:mm')
+        var m2 = moment('1394/11/20 08:00', 'jYYYY/jMM/jDD HH:mm')
+        m1.isSame(m2, unit).should.be.true
+        m1.format('jYYYY/jMM/jDD HH:mm').should.be.equal('1394/11/15 13:30')
+        m2.format('jYYYY/jMM/jDD HH:mm').should.be.equal('1394/11/20 08:00')
+      })
+    })
+
+    it('should accept a Date or a string for jyear and jmonth', function () {
+      var m = moment('1394/11/15', 'jYYYY/jMM/jDD')
+      m.isSame(new Date(2016, 0, 30), 'jmonth').should.be.true
+      m.isSame(new Date(2016, 1, 25), 'jmonth').should.be.false
+      m.isSame('2016-01-30', 'jyear').should.be.true
+    })
   })
 })
