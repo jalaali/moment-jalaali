@@ -978,6 +978,9 @@ function makeMoment(input, format, lang, strict, utc) {
     if (isArray(format)) {
       return makeDateFromStringAndArray(config, utc)
     } else {
+      if (typeof input === 'string') {
+        config._i = moment.localeData(lang).preparse(input)
+      }
       date = makeDateFromStringAndFormat(config)
       removeParsedTokens(config)
       format = 'YYYY-MM-DD-' + config._f
@@ -1300,6 +1303,10 @@ jMoment.loadPersian = function (args) {
       { dow: 6 // Saturday is the first day of the week.
       , doy: 12 // The week that contains Jan 1st is the first week of the year.
       }
+    , meridiemParse: /ق\.ظ|ب\.ظ|قبل از ظهر|بعد از ظهر/
+    , isPM: function (input) {
+        return /ب\.ظ|بعد از ظهر/.test(input)
+      }
     , meridiem: function (hour) {
         return hour < 12 ? 'ق.ظ' : 'ب.ظ'
       }
@@ -1391,6 +1398,10 @@ jMoment.loadPersian_dari = function (args) {
       { dow: 6 // Saturday is the first day of the week.
       , doy: 12 // The week that contains Jan 1st is the first week of the year.
       }
+    , meridiemParse: /ق\.ظ|ب\.ظ|[ap]\.?m?\.?/i
+    , isPM: function (input) {
+        return /^(ب\.ظ|p)/i.test(input)
+      }
     , meridiem: function (hour) {
         return hour < 12 ? 'ق.ظ' : 'ب.ظ'
       }
@@ -1480,6 +1491,10 @@ jMoment.loadPashto = function (args) {
     , week:
       { dow: 6 // Saturday is the first day of the week.
       , doy: 12 // The week that contains Jan 1st is the first week of the year.
+      }
+    , meridiemParse: /ق\.ظ|ب\.ظ|[ap]\.?m?\.?/i
+    , isPM: function (input) {
+        return /^(ب\.ظ|p)/i.test(input)
       }
     , meridiem: function (hour) {
         return hour < 12 ? 'ق.ظ' : 'ب.ظ'
