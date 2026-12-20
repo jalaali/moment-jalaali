@@ -1,3 +1,9 @@
+## 0.10.6
+
+* Fix `isSame` mutating both dates when comparing by `jyear` or `jmonth`.
+  These comparisons now also accept Date objects and ISO date strings (#279).
+  As in Moment, `undefined`, `[]` and `{}` refer to the current time.
+
 ## 0.10.5
 
 * Fix `isValid()` wrongly returning `true` for dates outside the supported
