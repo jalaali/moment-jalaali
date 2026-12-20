@@ -957,6 +957,50 @@ describe('moment', function() {
     })
   })
 
+  describe('localized date parsing', function() {
+    var oldLocale
+
+    beforeEach(function() {
+      oldLocale = moment.locale()
+    })
+
+    afterEach(function() {
+      moment.locale(oldLocale)
+    })
+
+    it('should parse a Jalaali date with Persian digits', function() {
+      moment.loadPersian({usePersianDigits: true})
+      var m = moment('۱۴۰۳/۰۳/۱۷', 'jYYYY/jMM/jDD', true)
+      m.isValid().should.be.true
+      m.year().should.equal(2024)
+      m.month().should.equal(5)
+      m.date().should.equal(6)
+
+      moment.locale('en')
+      m = moment('۱۴۰۳/۰۳/۱۷', ['jYYYY-jMM-jDD', 'jYYYY/jMM/jDD'], 'fa', true)
+      m.isValid().should.be.true
+      m.date().should.equal(6)
+    })
+
+    var loaders = ['loadPersian', 'loadPersian_dari', 'loadPashto']
+    loaders.forEach(function(loadLocale) {
+      it('should parse localized AM and PM after ' + loadLocale, function() {
+        var format = 'jYYYY/jMM/jDD h:mm A'
+        var digitOptions = [false, true]
+        digitOptions.forEach(function(usePersianDigits) {
+          moment[loadLocale]({usePersianDigits: usePersianDigits})
+          var hours = [0, 8, 12, 19]
+          hours.forEach(function(hour) {
+            var original = moment.utc([2024, 5, 6, hour, 15])
+            var parsed = moment.utc(original.format(format), format, true)
+            parsed.isValid().should.be.true
+            parsed.valueOf().should.equal(original.valueOf())
+          })
+        })
+      })
+    })
+  })
+
   describe('.unix', function () {
     it('should create a moment with unix epoch', function () {
       var unix = moment('1359/2/25', 'jYYYY/jM/jD').unix()
