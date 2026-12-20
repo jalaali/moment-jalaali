@@ -1046,5 +1046,31 @@ describe('moment', function() {
       m.isSame(new Date(2016, 1, 25), 'jmonth').should.be.false
       m.isSame('2016-01-30', 'jyear').should.be.true
     })
+
+    it('should use the current date for undefined and empty containers', function () {
+      var core = require('moment/moment')
+        , originalNow = core.now
+        , current = moment('2016-01-30')
+        , previous = moment('2015-01-30')
+      try {
+        core.now = function () { return +current }
+        ;['jyear', 'jmonth'].forEach(function (unit) {
+          ;[undefined, {}, []].forEach(function (input) {
+            current.isSame(input, unit).should.be.true
+            previous.isSame(input, unit).should.be.false
+          })
+        })
+      } finally {
+        core.now = originalNow
+      }
+    })
+
+    it('should reject null and empty strings for jyear and jmonth', function () {
+      var m = moment()
+      ;['jyear', 'jmonth'].forEach(function (unit) {
+        m.isSame(null, unit).should.be.false
+        m.isSame('', unit).should.be.false
+      })
+    })
   })
 })
