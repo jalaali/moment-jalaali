@@ -124,6 +124,45 @@ describe('moment', function() {
       m.format('jYY-jMM-jDD').should.be.equal('60-05-31')
     })
 
+    it('should return an invalid moment when no format of the array matches', function() {
+      var formats = ['jYYYY/jMM/jDD', 'jYYYY-jMM-jDD']
+      moment('1398/13/01', formats, true).isValid().should.be.false
+      moment('1398/13/01', formats).isValid().should.be.false
+      moment('1398/10/1', formats, true).isValid().should.be.false
+      moment('not a date', formats).isValid().should.be.false
+      moment('', formats).isValid().should.be.false
+      moment(null, formats).isValid().should.be.false
+      moment.utc('1398/13/01', formats, true).isValid().should.be.false
+      moment('not a date', ['YYYY/MM/DD', 'YYYY-MM-DD'], true).isValid().should.be.false
+    })
+
+    it('should prefer the format of the array that reads more of the input', function() {
+      var f = 'jYYYY-jMM-jDD HH:mm'
+      moment('1398/10/01 13:20', ['jYYYY/jM/jD', 'jYYYY/jM/jD HH:mm']).format(f).should.be.equal('1398-10-01 13:20')
+      moment('1398/10/01 13:20', ['jYYYY/jM/jD HH:mm', 'jYYYY/jM/jD']).format(f).should.be.equal('1398-10-01 13:20')
+      moment('1398/10/01', ['jYY/jM/jD', 'jYYYY/jM/jD']).format(f).should.be.equal('1398-10-01 00:00')
+      moment('98/10/01', ['jYY/jM/jD', 'jYYYY/jM/jD']).format(f).should.be.equal('1398-10-01 00:00')
+      moment('01/10/1398', ['jYYYY/jM/jD', 'jD/jM/jYYYY']).format(f).should.be.equal('1398-10-01 00:00')
+      moment('2020/10/01 13:20', ['YYYY/M/D', 'YYYY/M/D HH:mm']).format('YYYY-MM-DD HH:mm').should.be.equal('2020-10-01 13:20')
+    })
+
+    it('should parse with moment.ISO_8601 and moment.RFC_2822', function() {
+      var formats = ['jYYYY/jMM/jDD', 'jYYYY/jM/jD', moment.ISO_8601]
+        , iso = '2020-01-02T03:04:05.000Z'
+        , rfc = 'Thu, 02 Jan 2020 03:04:05 GMT'
+        , strict = [false, true]
+      strict.forEach(function(s) {
+        moment(iso, moment.ISO_8601, s).toISOString().should.be.equal(iso)
+        moment(rfc, moment.RFC_2822, s).toISOString().should.be.equal(iso)
+        moment(iso, formats, s).toISOString().should.be.equal(iso)
+        moment.utc(iso, formats, s).toISOString().should.be.equal(iso)
+        moment(iso, formats, 'en', s).toISOString().should.be.equal(iso)
+        moment.utc('1398/10/12', formats, s).toISOString().should.be.equal('2020-01-02T00:00:00.000Z')
+        moment('not a date', moment.ISO_8601, s).isValid().should.be.false
+        moment('not a date', formats, s).isValid().should.be.false
+      })
+    })
+
 
     it('should return valid moment instance if years is less than 3178', function () {
       var m = moment('3177-01-01', 'jYYYY-jMM-jDD')
