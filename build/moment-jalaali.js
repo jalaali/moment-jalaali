@@ -853,19 +853,24 @@ function makeDateFromStringAndFormat(config) {
     , i
     , token
     , parsedInput
+    , index
+    , skipped = ''
 
   config._a = []
 
   for (i = 0; i < len; i += 1) {
     token = tokens[i]
     parsedInput = (getParseRegexForToken(token, config).exec(string) || [])[0]
-    if (parsedInput)
-      string = string.slice(string.indexOf(parsedInput) + parsedInput.length)
+    if (parsedInput) {
+      index = string.indexOf(parsedInput)
+      skipped += string.slice(0, index)
+      string = string.slice(index + parsedInput.length)
+    }
     if (formatTokenFunctions[token])
       addTimeToArrayFromToken(token, parsedInput, config)
   }
-  if (string)
-    config._il = string
+  // Input that no token has used, to compare the formats of an array.
+  config._il = skipped + string
   return dateFromArray(config)
 }
 
@@ -899,7 +904,8 @@ function makeDateFromStringAndArray(config, utc) {
     }
   }
 
-  return bestMoment
+  // Like moment, return an invalid moment when no format matches.
+  return bestMoment || tempMoment
 }
 
 function removeParsedTokens(config) {
@@ -977,7 +983,8 @@ function makeMoment(input, format, lang, strict, utc) {
   if (format) {
     if (isArray(format)) {
       return makeDateFromStringAndArray(config, utc)
-    } else {
+    } else if (typeof format === 'string') {
+      // moment.ISO_8601 and moment.RFC_2822 are functions, moment parses them.
       date = makeDateFromStringAndFormat(config)
       removeParsedTokens(config)
       format = 'YYYY-MM-DD-' + config._f
@@ -994,9 +1001,10 @@ function makeMoment(input, format, lang, strict, utc) {
   if (config._isValid === false)
     invalidate(m)
   m._jDiff = config._jDiff || 0
+  m._il = config._il
   jm = objectCreate(jMoment.fn)
   extend(jm, m)
-  if (strict && format && jm.isValid()) {
+  if (strict && typeof format === 'string' && jm.isValid()) {
     if (jm.format(origFormat) !== origInput)
       invalidate(jm)
   }
